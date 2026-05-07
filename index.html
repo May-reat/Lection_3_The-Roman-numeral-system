@@ -1,0 +1,133 @@
+
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Игра «Соответствие»</title> <style>
+:root { --danger-color: #e24a4a; --border-color: #dce1e6; --shadow-color: rgba(0, 0, 0, 0.1); --primary-color: #4a90e2; }
+html, body { height: 100%; margin: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f5f7fa; color: #333; display: flex; flex-direction: column; }
+.game-wrapper { display: flex; flex-direction: column; width: 100%; max-width: 1200px; margin: 0 auto; padding: 20px; box-sizing: border-box; flex-grow: 1; height: 100%; }
+.instruction { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px var(--shadow-color); margin-bottom: 20px; flex-shrink: 0; }
+.game-container { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 5px 15px var(--shadow-color); flex-grow: 1; display: flex; flex-direction: column; min-height: 0; }
+.category-tabs-wrapper { position: sticky; top: 0; background: #fff; z-index: 10; padding: 15px 0; margin: -15px -15px 25px -15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.category-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 0 15px; }
+.category-tab { padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: all 0.3s; background-color: #fff; }
+.game-grid { display: grid; gap: 15px; flex-grow: 1; overflow-y: auto; padding-right: 5px; }
+.game-cell { border: 2px solid var(--border-color); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px; text-align: center; cursor: pointer; transition: all 0.2s; background: #fff; overflow: hidden; position: relative; gap: 10px; }
+.game-cell:hover { transform: translateY(-3px); box-shadow: 0 4px 10px var(--shadow-color); }
+.game-cell-img-container { flex-shrink: 0; height: 60%; width: 100%; display: flex; align-items: center; justify-content: center; }
+.game-cell img { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-in; }
+.game-cell-text { flex-grow: 1; display: flex; align-items: center; justify-content: center; word-break: break-word; font-size: clamp(12px, 2.5vmin, 18px); overflow: hidden; width: 100%; padding: 5px; }
+.more-text-btn { position: absolute; bottom: 8px; right: 8px; width: 24px; height: 24px; background-color: var(--primary-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; z-index: 5; }
+.incorrect-border { border: 4px solid var(--danger-color) !important; animation: shake 0.5s; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.category-tab-0 { border: 2px solid hsl(40, 75%, 60%); color: hsl(40, 75%, 60%); } .category-tab-0:hover { background-color: hsl(40, 75%, 95%); } .category-tab-0.selected { background-color: hsl(40, 75%, 60%); border-color: hsl(40, 75%, 60%); color: #fff; } .correct-border-0 { border: 4px solid hsl(40, 75%, 60%) !important; }
+.category-tab-1 { border: 2px solid hsl(177.508, 75%, 60%); color: hsl(177.508, 75%, 60%); } .category-tab-1:hover { background-color: hsl(177.508, 75%, 95%); } .category-tab-1.selected { background-color: hsl(177.508, 75%, 60%); border-color: hsl(177.508, 75%, 60%); color: #fff; } .correct-border-1 { border: 4px solid hsl(177.508, 75%, 60%) !important; }
+.category-tab-2 { border: 2px solid hsl(315.016, 75%, 60%); color: hsl(315.016, 75%, 60%); } .category-tab-2:hover { background-color: hsl(315.016, 75%, 95%); } .category-tab-2.selected { background-color: hsl(315.016, 75%, 60%); border-color: hsl(315.016, 75%, 60%); color: #fff; } .correct-border-2 { border: 4px solid hsl(315.016, 75%, 60%) !important; }
+.category-tab-3 { border: 2px solid hsl(92.524, 75%, 60%); color: hsl(92.524, 75%, 60%); } .category-tab-3:hover { background-color: hsl(92.524, 75%, 95%); } .category-tab-3.selected { background-color: hsl(92.524, 75%, 60%); border-color: hsl(92.524, 75%, 60%); color: #fff; } .correct-border-3 { border: 4px solid hsl(92.524, 75%, 60%) !important; }
+.category-tab-4 { border: 2px solid hsl(230.03200000000004, 75%, 60%); color: hsl(230.03200000000004, 75%, 60%); } .category-tab-4:hover { background-color: hsl(230.03200000000004, 75%, 95%); } .category-tab-4.selected { background-color: hsl(230.03200000000004, 75%, 60%); border-color: hsl(230.03200000000004, 75%, 60%); color: #fff; } .correct-border-4 { border: 4px solid hsl(230.03200000000004, 75%, 60%) !important; }
+.category-tab-5 { border: 2px solid hsl(7.540000000000077, 75%, 60%); color: hsl(7.540000000000077, 75%, 60%); } .category-tab-5:hover { background-color: hsl(7.540000000000077, 75%, 95%); } .category-tab-5.selected { background-color: hsl(7.540000000000077, 75%, 60%); border-color: hsl(7.540000000000077, 75%, 60%); color: #fff; } .correct-border-5 { border: 4px solid hsl(7.540000000000077, 75%, 60%) !important; }
+.reset-container { text-align: center; margin-top: 20px; flex-shrink: 0; }
+#reset-btn { padding: 12px 25px; border: none; border-radius: 8px; color: #fff; background-color: #777; cursor: pointer; font-size: 1.1em; font-weight: bold; transition: background-color 0.3s; }
+#reset-btn:hover { background-color: #666; }
+#image-modal, #text-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.85); display: none; justify-content: center; align-items: center; z-index: 1000; cursor: pointer; }
+#image-modal.visible, #text-modal.visible { display: flex; }
+#modal-img { max-width: 90vw; max-height: 90vh; object-fit: contain; }
+#modal-text-content { background: #fff; padding: 30px; border-radius: 12px; max-width: 600px; max-height: 80vh; overflow-y: auto; color: #333; cursor: default; }
+</style> </head><body> <div class="game-wrapper"> <div id="instruction" class="instruction" style="display: none;"></div> <div class="game-container"> <div class="category-tabs-wrapper"> <div id="category-tabs" class="category-tabs"></div> </div> <div id="game-grid" class="game-grid"></div> </div> <div class="reset-container"><button id="reset-btn">Пройти заново</button></div> </div> <div id="image-modal"><img id="modal-img" src=""></div> <div id="text-modal"><div id="modal-text-content"></div></div> <script>
+    const gameData = {"instruction":"Сопоставь римским числам арабские","grid":{"rows":2,"cols":3},"categories":["5","10","50","100","500","1.000"],"cells":[{"id":1765444017304,"text":"C","image":null,"category":"100","row":0,"col":0},{"id":1765444017302,"text":"X","image":null,"category":"10","row":0,"col":1},{"id":1765444017301,"text":"V","image":null,"category":"5","row":0,"col":2},{"id":1765444017300,"text":"M","image":null,"category":"1.000","row":1,"col":0},{"id":1765444017305,"text":"D","image":null,"category":"500","row":1,"col":1},{"id":1765444017303,"text":"L","image":null,"category":"50","row":1,"col":2}]};
+    const instructionDiv = document.getElementById('instruction');
+    const categoryTabsContainer = document.getElementById('category-tabs');
+    const gameGridContainer = document.getElementById('game-grid');
+    const resetBtn = document.getElementById('reset-btn');
+    const imageModal = document.getElementById('image-modal');
+    const modalImg = document.getElementById('modal-img');
+    const textModal = document.getElementById('text-modal');
+    const modalTextContent = document.getElementById('modal-text-content');
+    let selectedCategory = null;
+    let selectedCategoryIndex = -1;
+
+    function initGame() {
+        if (gameData.instruction) {
+            instructionDiv.innerHTML = gameData.instruction.replace(/\n/g, '<br>');
+            instructionDiv.style.display = 'block';
+        }
+
+        gameData.categories.forEach((cat, index) => {
+            const tab = document.createElement('div');
+            tab.className = `category-tab category-tab-${index}`;
+            tab.textContent = cat;
+            tab.dataset.category = cat;
+            tab.dataset.index = index;
+            tab.addEventListener('click', () => selectCategory(tab, cat, index));
+            categoryTabsContainer.appendChild(tab);
+        });
+
+        gameGridContainer.style.gridTemplateColumns = `repeat(${gameData.grid.cols}, 1fr)`;
+        gameData.cells.forEach((cell, index) => {
+            const cellEl = document.createElement('div');
+            cellEl.className = 'game-cell';
+            cellEl.dataset.index = index;
+            if (cell.image) {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'game-cell-img-container';
+                imgContainer.innerHTML = `<img src="${cell.image}" alt="Игровой элемент">`;
+                imgContainer.querySelector('img').addEventListener('click', (e) => { e.stopPropagation(); modalImg.src = cell.image; imageModal.classList.add('visible'); });
+                cellEl.appendChild(imgContainer);
+            }
+            if (cell.text && cell.text.trim() !== '') {
+                const textContainer = document.createElement('div');
+                textContainer.className = 'game-cell-text';
+                textContainer.textContent = cell.text;
+                cellEl.appendChild(textContainer);
+                 if (cell.text.length > 100) {
+                    const plusBtn = document.createElement('div');
+                    plusBtn.className = 'more-text-btn';
+                    plusBtn.innerHTML = '+';
+                    plusBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        modalTextContent.innerText = cell.text;
+                        textModal.classList.add('visible');
+                    });
+                    cellEl.appendChild(plusBtn);
+                }
+            }
+            cellEl.addEventListener('click', () => checkCell(cellEl));
+            gameGridContainer.appendChild(cellEl);
+        });
+    }
+
+    function selectCategory(tabElement, category, index) {
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('selected'));
+        tabElement.classList.add('selected');
+        selectedCategory = category;
+        selectedCategoryIndex = index;
+    }
+
+    function checkCell(cellElement) {
+        if (!selectedCategory) {
+            categoryTabsContainer.parentElement.style.transition = 'transform 0.1s';
+            categoryTabsContainer.parentElement.style.transform = 'scale(1.02)';
+            setTimeout(() => { categoryTabsContainer.parentElement.style.transform = 'scale(1)'; }, 200);
+            return;
+        }
+        const cellIndex = parseInt(cellElement.dataset.index, 10);
+        const cellData = gameData.cells[cellIndex];
+        cellElement.classList.remove('incorrect-border');
+        if (cellData.category === selectedCategory) {
+            for (let i = 0; i < gameData.categories.length; i++) cellElement.classList.remove(`correct-border-${i}`);
+            cellElement.classList.add(`correct-border-${selectedCategoryIndex}`);
+        } else {
+            cellElement.classList.add('incorrect-border');
+            setTimeout(() => { cellElement.classList.remove('incorrect-border'); }, 1000);
+        }
+    }
+
+    resetBtn.addEventListener('click', () => {
+        document.querySelectorAll('.game-cell').forEach(cell => { cell.className = 'game-cell'; });
+        document.querySelectorAll('.category-tab').forEach(tab => { tab.classList.remove('selected'); });
+        selectedCategory = null; selectedCategoryIndex = -1;
+    });
+    
+    imageModal.addEventListener('click', () => imageModal.classList.remove('visible'));
+    textModal.addEventListener('click', () => textModal.classList.remove('visible'));
+    modalTextContent.addEventListener('click', (e) => e.stopPropagation());
+    initGame();
+</script></body></html>
